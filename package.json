@@ -1,0 +1,23 @@
+{
+  "name": "bitcoin-cryptography-verifier",
+  "version": "1.0.0",
+  "description": "Zero-dependency educational Bitcoin cryptography toolkit: SHA-256, HASH256, HASH160, Base58Check, Merkle root verification, and secp256k1 signatures.",
+  "type": "module",
+  "main": "./src/crypto.js",
+  "bin": {
+    "btc-verify": "./src/cli.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "bitcoin",
+    "cryptography",
+    "sha256",
+    "secp256k1",
+    "merkle-tree",
+    "base58check"
+  ],
+  "author": "Alain Rahal <https://github.com/AlainRahal>",
+  "license": "MIT"
+}
