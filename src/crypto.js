@@ -229,8 +229,25 @@ export function decodeSegwitAddress(address) {
  * @returns {string}
  */
 export function encodeSegwitAddress(hrp, version, program) {
+  if (typeof hrp !== 'string' || hrp.length < 1 || hrp.length > 83 || !/^[a-z0-9]+$/.test(hrp)) {
+    throw new Error('Invalid Bech32 HRP.');
+  }
+  if (!Number.isInteger(version) || version < 0 || version > 16) {
+    throw new Error(`Invalid SegWit witness version: ${version}`);
+  }
+  const programBuf = Buffer.from(program);
+  if (programBuf.length < 2 || programBuf.length > 40) {
+    throw new Error(`Invalid witness program length: ${programBuf.length}`);
+  }
+  if (version === 0 && programBuf.length !== 20 && programBuf.length !== 32) {
+    throw new Error(`Witness v0 requires 20-byte or 32-byte program, got ${programBuf.length}.`);
+  }
+  if (version === 1 && programBuf.length !== 32) {
+    throw new Error(`Witness v1 (Taproot) requires 32-byte program, got ${programBuf.length}.`);
+  }
+
   const specConst = version === 0 ? BECH32_CONST : BECH32M_CONST;
-  const words = [version, ...convertBits([...Buffer.from(program)], 8, 5, true)];
+  const words = [version, ...convertBits([...programBuf], 8, 5, true)];
   const values = [...bech32HrpExpand(hrp), ...words, 0, 0, 0, 0, 0, 0];
   const polymod = bech32Polymod(values) ^ specConst;
   const checksumWords = [];
@@ -319,8 +336,18 @@ export function generateMerkleProof(txidsHex, txIndex) {
  * @returns {boolean}
  */
 export function verifyMerkleProof(txidHex, proof, expectedRootHex) {
+  if (!Array.isArray(proof)) {
+    throw new Error('Merkle proof must be an array of steps.');
+  }
+  if (typeof expectedRootHex !== 'string' || !/^[0-9a-fA-F]{64}$/.test(expectedRootHex)) {
+    throw new Error(`Expected 64-char hex Merkle root, received: ${expectedRootHex}`);
+  }
+
   let current = hexToReversedBuffer(txidHex);
   for (const step of proof) {
+    if (!step || (step.position !== 'left' && step.position !== 'right')) {
+      throw new Error(`Invalid Merkle proof step position: ${step?.position}`);
+    }
     const sibling = hexToReversedBuffer(step.siblingHex);
     const pair = step.position === 'left'
       ? Buffer.concat([sibling, current])
