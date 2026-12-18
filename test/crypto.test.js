@@ -82,3 +82,14 @@ test('ECDSA secp256k1 signMessage and verifyMessage validate authentic messages 
   assert.equal(verifyMessage(publicKey, message, signature), true);
   assert.equal(verifyMessage(publicKey, message + '!', signature), false);
 });
+
+test('encodeSegwitAddress and verifyMerkleProof strictly reject malformed witness lengths and proof steps', () => {
+  assert.throws(() => encodeSegwitAddress('bc', 0, Buffer.alloc(21)), /20-byte or 32-byte/);
+  assert.throws(() => encodeSegwitAddress('bc', 1, Buffer.alloc(20)), /32-byte/);
+  assert.throws(() => encodeSegwitAddress('bc', 17, Buffer.alloc(32)), /witness version/);
+
+  const validHash = '00'.repeat(32);
+  assert.throws(() => verifyMerkleProof(validHash, 'not-an-array', validHash), /array/);
+  assert.throws(() => verifyMerkleProof(validHash, [{ position: 'center', siblingHex: validHash }], validHash), /step position/);
+  assert.throws(() => verifyMerkleProof(validHash, [], 'bad-root'), /64-char hex/);
+});
