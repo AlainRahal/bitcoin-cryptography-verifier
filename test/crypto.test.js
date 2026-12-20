@@ -93,3 +93,11 @@ test('encodeSegwitAddress and verifyMerkleProof strictly reject malformed witnes
   assert.throws(() => verifyMerkleProof(validHash, [{ position: 'center', siblingHex: validHash }], validHash), /step position/);
   assert.throws(() => verifyMerkleProof(validHash, [], 'bad-root'), /64-char hex/);
 });
+
+
+test('BIP-350 negative vectors reject mixed case, wrong HRP, and invalid checksums', () => {
+  assert.throws(() => decodeSegwitAddress('BC1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0'));
+  assert.throws(() => decodeSegwitAddress('bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj2'));
+  assert.throws(() => encodeSegwitAddress('BC', 1, Buffer.alloc(32)), /Invalid Bech32 HRP/);
+  assert.throws(() => encodeSegwitAddress('bc', 0, Buffer.alloc(19)), /20-byte or 32-byte/);
+});
