@@ -101,3 +101,9 @@ test('BIP-350 negative vectors reject mixed case, wrong HRP, and invalid checksu
   assert.throws(() => encodeSegwitAddress('BC', 1, Buffer.alloc(32)), /Invalid Bech32 HRP/);
   assert.throws(() => encodeSegwitAddress('bc', 0, Buffer.alloc(19)), /20-byte or 32-byte/);
 });
+
+test('base58CheckDecode rejects excluded ambiguous Base58 characters (0, O, I, l)', () => {
+  for (const ch of ['0', 'O', 'I', 'l']) {
+    assert.throws(() => base58CheckDecode(`1A1zP1eP5QGefi2DMPTfTL5SLmv7Divf${ch}a`));
+  }
+});
