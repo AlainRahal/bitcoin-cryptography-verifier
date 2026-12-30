@@ -107,3 +107,8 @@ test('base58CheckDecode rejects excluded ambiguous Base58 characters (0, O, I, l
     assert.throws(() => base58CheckDecode(`1A1zP1eP5QGefi2DMPTfTL5SLmv7Divf${ch}a`));
   }
 });
+
+test('decodeSegwitAddress rejects strings exceeding the 90-character Bech32 length limit', () => {
+  const overlong = 'bc1p' + 'q'.repeat(90);
+  assert.throws(() => decodeSegwitAddress(overlong));
+});
